@@ -62,8 +62,14 @@ internal class PjsipCall(
         line?.let { slot ->
             prm.txOption.headers.add(SipHeader().apply { hName = Invite.LINE_HEADER; hValue = slot.toString() })
         }
+        val transportParam = when (owner.config.transport) {
+            SipTransport.UDP -> ""
+            SipTransport.TCP -> ";transport=tcp"
+            SipTransport.TLS -> ";transport=tls"
+        }
+        val dstUri = "${owner.uriFor(target)}$transportParam"
         try {
-            c.makeCall(owner.uriFor(target), prm)
+            c.makeCall(dstUri, prm)
         } catch (e: Exception) {
             log.warn("makeCall failed: ${PjsuaLib.redact(e.message.orEmpty())}")
             c.delete()
