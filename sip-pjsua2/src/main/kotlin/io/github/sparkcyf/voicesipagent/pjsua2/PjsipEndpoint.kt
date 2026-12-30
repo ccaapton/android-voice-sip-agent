@@ -16,6 +16,8 @@ import org.pjsip.pjsua2.CallOpParam
 import org.pjsip.pjsua2.OnIncomingCallParam
 import org.pjsip.pjsua2.OnRegStateParam
 import org.pjsip.pjsua2.pjmedia_srtp_use
+import org.pjsip.pjsua2.pjsua_ipv6_use
+import org.pjsip.pjsua2.pjsua_stun_use
 import java.net.InetAddress
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
@@ -208,10 +210,14 @@ class PjsipEndpoint(
         ac.sipConfig.apply {
             authCreds.add(AuthCredInfo("digest", "*", config.authUsername, 0, config.password))
             transportId = tid
+            ipv6Use = pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
+            
             if (useProxy) proxies.add("sip:$hostPort$transportParam;lr")
         }
         ac.natConfig.apply {
-            sipOutboundUse = 0
+            iceEnabled = true
+            sipStunUse = pjsua_stun_use.PJSUA_STUN_USE_DEFAULT
+            mediaStunUse = pjsua_stun_use.PJSUA_STUN_USE_DEFAULT
         }
         ac.mediaConfig.apply {
             srtpUse = when {
@@ -220,6 +226,7 @@ class PjsipEndpoint(
                 config.srtp == SrtpPolicy.MANDATORY -> pjmedia_srtp_use.PJMEDIA_SRTP_MANDATORY
                 else -> pjmedia_srtp_use.PJMEDIA_SRTP_DISABLED
             }
+            ipv6Use = pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
             transportConfig.port = config.rtpPortStart.toLong()
             transportConfig.portRange = config.rtpPortCount.toLong()
         }
