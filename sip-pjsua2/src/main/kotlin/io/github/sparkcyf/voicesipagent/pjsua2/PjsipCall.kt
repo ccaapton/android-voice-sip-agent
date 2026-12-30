@@ -293,11 +293,67 @@ internal class PjsipCall(
     } catch (_: Exception) {
         "?"
     }
+    private fun isRoutableToInternet(localIp: String): Boolean = runCatching {
+        val bindAddr = java.net.InetAddress.getByName(localIp)
+        val isIpv6 = bindAddr is java.net.Inet6Address
+        val target = java.net.InetAddress.getByName(if (isIpv6) "2606:4700:4700::1111" else "1.1.1.1")
+    
+        // Binding to localIp first forces the kernel to check if THAT specific IP has a valid route to the internet
+        java.net.DatagramSocket(0, bindAddr).use { sock ->
+            sock.connect(target, 53)
+            true
+        }
+    }.getOrDefault(false)
 
     /** pjsua2 call object; forwards callbacks to the leg. */
     internal inner class GwCall(acc: PjsipEndpoint.GwAccount, callId: Int = -1) : Call(acc, callId) {
         override fun onCallState(prm: OnCallStateParam) = onState(this)
         override fun onCallMediaState(prm: OnCallMediaStateParam) = onMediaState(this)
         override fun onDtmfDigit(prm: OnDtmfDigitParam) = onDtmf(prm.digit)
+        override fun onCallSdpCreated(prm: OnCallSdpCreatedParam) {
+            val cache = mutableMapOf<String, Boolean>()
+            fun keepIp(ip: String): Boolean = cache.getOrPut(ip) { isRoutableToInternet(ip) }
+        
+            val lines = prm.sdp.wholeSdp.split("\r\n")
+            val validIps = mutableListOf<String>()
+        
+            val filtered = lines.mapNotNull { line ->
+                when {
+                    line.startsWith("a=candidate:") -> {
+                        // Format: a=candidate:<foundation> <component> <protocol> <priority> <ip> <port> typ <type> ...
+                        val parts = line.split(' ')
+                        val ip = parts.getOrNull(4)
+                        val raddrIdx = parts.indexOf("raddr")
+                        val raddr = if (raddrIdx != -1) parts.getOrNull(raddrIdx + 1) else null
+        
+                        val ipOk = ip != null && keepIp(ip)
+                        val raddrOk = raddr == null || keepIp(raddr)
+                        if (ipOk && raddrOk) {
+                            validIps.add(ip!!)
+                            line
+                        } else {
+                            null
+                        }
+                    }
+                    else -> line
+                }
+            }.map { line ->
+                // Fix c= line if PJSIP picked an unroutable IMS IP
+                if (line.startsWith("c=IN ")) {
+                    val cIp = line.substringAfterLast(' ')
+                    val replacement = validIps.firstOrNull { ':' in it } ?: validIps.firstOrNull()
+                    if (!keepIp(cIp) && replacement != null) {
+                        val family = if (':' in replacement) "IP6" else "IP4"
+                        "c=IN $family $replacement"
+                    } else {
+                        line
+                    }
+                } else {
+                    line
+                }
+            }
+        
+            prm.sdp.wholeSdp = filtered.joinToString("\r\n")
+        }
     }
 }
