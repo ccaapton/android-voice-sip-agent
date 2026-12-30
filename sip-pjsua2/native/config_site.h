@@ -7,6 +7,7 @@
 #define PJMEDIA_AUDIO_DEV_HAS_OBOE          0
 #define PJMEDIA_AUDIO_DEV_HAS_PORTAUDIO     0
 #define PJMEDIA_HAS_VIDEO                   0
+#define PJSIP_MAX_PKT_LEN                8192
 
 #define PJ_HAS_IPV6                         1
 #define PJMEDIA_HAS_SRTP                    1
