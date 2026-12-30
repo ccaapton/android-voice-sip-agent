@@ -229,6 +229,7 @@ class PjsipEndpoint(
         }
         ac.natConfig.apply {
             iceEnabled = true
+            iceNoRtcp = true
             sipStunUse = pjsua_stun_use.PJSUA_STUN_USE_DEFAULT
             mediaStunUse = pjsua_stun_use.PJSUA_STUN_USE_DEFAULT
         }
