@@ -198,6 +198,18 @@ class PjsipEndpoint(
             log.warn("SRTP keys travel over a TLS connection whose certificate is not verified")
         }
         val tid = PjsuaLib.transport(config.transport, config.localPort, config.tls)
+        val hasGlobalIpv6 = java.net.NetworkInterface.getNetworkInterfaces()?.toList()
+            ?.any { iface ->
+                iface.isUp && !iface.isLoopback && iface.inetAddresses.toList().any { addr ->
+                    addr is java.net.Inet6Address && !addr.isLinkLocalAddress && !addr.isSiteLocalAddress
+                }
+            } == true
+        
+        val ipv6Mode = if (hasGlobalIpv6) {
+            pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
+        } else {
+            pjsua_ipv6_use.PJSUA_IPV6_ENABLED
+        }
         val ac = AccountConfig()
         ac.idUri = aor
         ac.regConfig.apply {
@@ -207,10 +219,11 @@ class PjsipEndpoint(
             delayBeforeRefreshSec = config.registerRefreshMarginSec.toLong()
             retryIntervalSec = 30
             firstRetryIntervalSec = 5
+            proxyUse = 3
         }
         ac.sipConfig.apply {
             authCreds.add(AuthCredInfo("digest", "*", config.authUsername, 0, config.password))
-            ipv6Use = pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
+            ipv6Use = ipv6Mode //pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
             if (useProxy) proxies.add("sip:$hostPort$transportParam;lr")
         }
         ac.natConfig.apply {
@@ -225,7 +238,7 @@ class PjsipEndpoint(
                 config.srtp == SrtpPolicy.MANDATORY -> pjmedia_srtp_use.PJMEDIA_SRTP_MANDATORY
                 else -> pjmedia_srtp_use.PJMEDIA_SRTP_DISABLED
             }
-            ipv6Use = pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
+            ipv6Use = ipv6Mode //pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
             transportConfig.port = config.rtpPortStart.toLong()
             transportConfig.portRange = config.rtpPortCount.toLong()
         }
