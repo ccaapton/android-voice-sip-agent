@@ -57,12 +57,16 @@ jobs:
           echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
 
       - name: Build Release APK
+        env:
+          STORE_PASS: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           ./gradlew :app:assembleRelease \
             -Pvsa.signing.storeFile="$RUNNER_TEMP/release.jks" \
-            -Pvsa.signing.storePassword="${{ secrets.RELEASE_STORE_PASSWORD }}" \
-            -Pvsa.signing.keyAlias="${{ secrets.RELEASE_KEY_ALIAS }}" \
-            -Pvsa.signing.keyPassword="${{ secrets.RELEASE_KEY_PASSWORD }}"
+            -Pvsa.signing.storePassword="$STORE_PASS" \
+            -Pvsa.signing.keyAlias="$KEY_ALIAS" \
+            -Pvsa.signing.keyPassword="$KEY_PASS"
 
       - name: Upload Release APK artifact
         uses: actions/upload-artifact@v4
