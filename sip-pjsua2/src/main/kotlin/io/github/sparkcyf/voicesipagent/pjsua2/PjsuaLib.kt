@@ -183,6 +183,9 @@ internal object PjsuaLib {
             maxCalls = 4
             userAgent = USER_AGENT
             stunServer = stunServers
+            stunTryIpv6 = true
+            natTypeInSdp = 0
+            stunIgnoreFailure = true
         }
         logWriter = object : LogWriter() {
             override fun write(entry: LogEntry) {
