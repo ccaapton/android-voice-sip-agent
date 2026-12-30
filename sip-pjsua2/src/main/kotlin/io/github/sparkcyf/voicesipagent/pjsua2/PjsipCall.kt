@@ -312,7 +312,7 @@ internal class PjsipCall(
         override fun onCallMediaState(prm: OnCallMediaStateParam) = onMediaState(this)
         override fun onDtmfDigit(prm: OnDtmfDigitParam) = onDtmf(prm.digit)
         override fun onCallSdpCreated(prm: OnCallSdpCreatedParam) {
-            log.debug("onCallSdpCreated hooking")
+            log.info("onCallSdpCreated hooking")
             val cache = mutableMapOf<String, Boolean>()
             fun keepIp(ip: String): Boolean = cache.getOrPut(ip) { isRoutableToInternet(ip) }
         
@@ -325,7 +325,7 @@ internal class PjsipCall(
                         // Format: a=candidate:<foundation> <component> <protocol> <priority> <ip> <port> typ <type> ...
                         val parts = line.split(' ')
                         val ip = parts.getOrNull(4)
-                        log.debug("checking ip: ${ip}")
+                        log.info("checking ip: ${ip}")
                         val raddrIdx = parts.indexOf("raddr")
                         val raddr = if (raddrIdx != -1) parts.getOrNull(raddrIdx + 1) else null
         
