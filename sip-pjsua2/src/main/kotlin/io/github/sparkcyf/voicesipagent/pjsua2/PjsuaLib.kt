@@ -223,9 +223,9 @@ internal object PjsuaLib {
         }
         cfg.logConfig.apply {
             writer = logWriter
-            level = 3
-            consoleLevel = 3 // gates the writer callback too, not just stdout
-            msgLogging = 0
+            level = if (verbose) 5 else 3
+            consoleLevel = if (verbose) 5 else 3
+            msgLogging = if (verbose) 1 else 0
             decor = pj_log_decoration.PJ_LOG_HAS_SENDER.toLong()
         }
         cfg.medConfig.apply {
