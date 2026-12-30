@@ -18,6 +18,7 @@ import org.pjsip.pjsua2.OnRegStateParam
 import org.pjsip.pjsua2.pjmedia_srtp_use
 import org.pjsip.pjsua2.pjsua_ipv6_use
 import org.pjsip.pjsua2.pjsua_stun_use
+import org.pjsip.pjsua2.StringVector
 import java.net.InetAddress
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
@@ -206,6 +207,13 @@ class PjsipEndpoint(
             delayBeforeRefreshSec = config.registerRefreshMarginSec.toLong()
             retryIntervalSec = 30
             firstRetryIntervalSec = 5
+        }
+        val transport = config.transport.lowercase()
+        if (transport == "tls" || transport == "tcp") {
+            val proxies = StringVector()
+            proxies.add("sip:${config.server}:${config.port};transport=$transport;lr")
+            accountConfig.regConfig.proxy = proxies
+            accountConfig.regConfig.proxyUse = 1
         }
         ac.sipConfig.apply {
             authCreds.add(AuthCredInfo("digest", "*", config.authUsername, 0, config.password))
