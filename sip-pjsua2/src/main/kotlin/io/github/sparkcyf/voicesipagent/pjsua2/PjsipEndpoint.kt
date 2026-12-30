@@ -358,7 +358,11 @@ class PjsipEndpoint(
         if (refuse != 0) {
             if (refuse == 403) log.warn("rejecting INVITE from unexpected source")
             if (refuse == 400) log.warn("rejecting INVITE with invalid ${Invite.LINE_HEADER}")
-            val op = CallOpParam()
+            val op = CallOpParam().apply {
+                opt.audioCount = 1
+                opt.videoCount = 0
+                opt.textCount = 0
+            }
             op.statusCode = refuse
             runCatching { call.hangup(op) }
             op.delete()
