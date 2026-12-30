@@ -208,18 +208,9 @@ class PjsipEndpoint(
             retryIntervalSec = 30
             firstRetryIntervalSec = 5
         }
-        val transport = config.transport.lowercase()
-        if (transport == "tls" || transport == "tcp") {
-            val proxies = StringVector()
-            proxies.add("sip:${config.server}:${config.port};transport=$transport;lr")
-            accountConfig.regConfig.proxy = proxies
-            accountConfig.regConfig.proxyUse = 1
-        }
         ac.sipConfig.apply {
             authCreds.add(AuthCredInfo("digest", "*", config.authUsername, 0, config.password))
-            transportId = tid
             ipv6Use = pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
-            
             if (useProxy) proxies.add("sip:$hostPort$transportParam;lr")
         }
         ac.natConfig.apply {
