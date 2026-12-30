@@ -53,7 +53,11 @@ internal class PjsipCall(
     fun startOutbound(target: String, caller: Party) {
         val acc = owner.account ?: return endNow(HangupCause.UNAVAILABLE, "no account")
         val c = GwCall(acc)
-        val prm = CallOpParam(true)
+        val prm = CallOpParam(true).apply {
+            opt.audioCount = 1
+            opt.videoCount = 0
+            opt.textCount = 0
+        }
         val display = (caller.displayName ?: caller.number ?: owner.config.displayName)?.replace("\"", "")
         if (display != null) prm.txOption.localUri = "\"$display\" <${owner.aor}>"
         caller.number?.let { n ->
