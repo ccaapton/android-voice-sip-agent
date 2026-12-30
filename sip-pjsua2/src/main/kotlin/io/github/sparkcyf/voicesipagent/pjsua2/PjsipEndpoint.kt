@@ -198,13 +198,13 @@ class PjsipEndpoint(
             log.warn("SRTP keys travel over a TLS connection whose certificate is not verified")
         }
         val tid = PjsuaLib.transport(config.transport, config.localPort, config.tls)
-        val hasGlobalIpv6 = java.net.NetworkInterface.getNetworkInterfaces()?.toList()
-            ?.any { iface ->
-                iface.isUp && !iface.isLoopback && iface.inetAddresses.toList().any { addr ->
-                    addr is java.net.Inet6Address && !addr.isLinkLocalAddress && !addr.isSiteLocalAddress
-                }
-            } == true
-        hasGlobalIpv6 = false
+        // val hasGlobalIpv6 = java.net.NetworkInterface.getNetworkInterfaces()?.toList()
+        //     ?.any { iface ->
+        //         iface.isUp && !iface.isLoopback && iface.inetAddresses.toList().any { addr ->
+        //             addr is java.net.Inet6Address && !addr.isLinkLocalAddress && !addr.isSiteLocalAddress
+        //         }
+        //     } == true
+        val hasGlobalIpv6 = false
         
         val ipv6Mode = if (hasGlobalIpv6) {
             pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
