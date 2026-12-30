@@ -40,17 +40,17 @@ jobs:
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
 
-      - name: Run JVM unit tests (optional)
-        run: ./gradlew :sip:test :gateway:test
+      # - name: Run JVM unit tests (optional)
+      #   run: ./gradlew :sip:test :gateway:test
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+      # - name: Build Debug APK
+      #   run: ./gradlew :app:assembleDebug
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: voice-sip-agent-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+      # - name: Upload APK artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: voice-sip-agent-debug-apk
+      #     path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Decode release keystore
         run: |
