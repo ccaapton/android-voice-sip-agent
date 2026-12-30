@@ -106,31 +106,57 @@ internal object PjsuaLib {
      */
     fun transport(type: SipTransport, port: Int, tls: TlsPolicy = TlsPolicy()): Int {
         val policy = tls.takeIf { type == SipTransport.TLS }
-        transports[type to port]?.let { (id, current) ->
+        transports[type to port]?.let { (_, current) ->
             check(current == policy) { "TLS certificate policy changed; restart the pjsua2 library first" }
-            return id
+            return -1
         }
-        val cfg = TransportConfig()
-        cfg.port = port.toLong()
-        val pjType = when (type) {
-            SipTransport.UDP -> pjsip_transport_type_e.PJSIP_TRANSPORT_UDP
-            SipTransport.TCP -> pjsip_transport_type_e.PJSIP_TRANSPORT_TCP
-            SipTransport.TLS -> {
+    
+        fun applyTlsConfig(cfg: TransportConfig) {
+            if (type == SipTransport.TLS) {
                 cfg.tlsConfig.apply {
                     caBuf = policy!!.caPem ?: systemCaPem()
                     verifyServer = policy.verifyServer
                     proto = (pj_ssl_sock_proto.PJ_SSL_SOCK_PROTO_TLS1_2 or pj_ssl_sock_proto.PJ_SSL_SOCK_PROTO_TLS1_3).toLong()
                 }
-                policy!!.caPem?.let { pem ->
-                    TlsCertificates.certificates(pem).forEach { log.info("TLS trusts only: ${TlsCertificates.describe(it)}") }
-                }
-                if (!policy.verifyServer) log.warn("TLS server certificate verification is OFF: any certificate is accepted")
-                pjsip_transport_type_e.PJSIP_TRANSPORT_TLS
             }
         }
-        val id = ep.transportCreate(pjType, cfg).also { cfg.delete() }
-        transports[type to port] = id to policy
-        return id
+    
+        if (type == SipTransport.TLS) {
+            policy!!.caPem?.let { pem ->
+                TlsCertificates.certificates(pem).forEach { log.info("TLS trusts only: ${TlsCertificates.describe(it)}") }
+            }
+            if (!policy.verifyServer) log.warn("TLS server certificate verification is OFF: any certificate is accepted")
+        }
+    
+        val (pjType4, pjType6) = when (type) {
+            SipTransport.UDP -> pjsip_transport_type_e.PJSIP_TRANSPORT_UDP to pjsip_transport_type_e.PJSIP_TRANSPORT_UDP6
+            SipTransport.TCP -> pjsip_transport_type_e.PJSIP_TRANSPORT_TCP to pjsip_transport_type_e.PJSIP_TRANSPORT_TCP6
+            SipTransport.TLS -> pjsip_transport_type_e.PJSIP_TRANSPORT_TLS to pjsip_transport_type_e.PJSIP_TRANSPORT_TLS6
+        }
+    
+        // 1. Create IPv4 transport
+        val cfg4 = TransportConfig().apply {
+            this.port = port.toLong()
+            applyTlsConfig(this)
+        }
+        val id4 = ep.transportCreate(pjType4, cfg4).also { cfg4.delete() }
+    
+        // 2. Create IPv6 transport (port = 0 uses an ephemeral port so it never collides with cfg4)
+        val cfg6 = TransportConfig().apply {
+            this.port = 0L
+            applyTlsConfig(this)
+        }
+        try {
+            ep.transportCreate(pjType6, cfg6)
+        } catch (e: Exception) {
+            log.warn("IPv6 transport creation skipped/failed for $type: ${e.message}")
+        } finally {
+            cfg6.delete()
+        }
+    
+        transports[type to port] = id4 to policy
+        // Return -1 (PJSUA_INVALID_ID) so AccountConfig doesn't pin-lock to IPv4-only
+        return -1
     }
 
     /** Graceful: pjsua destroys the socket once pending transactions (e.g. the unregister) finish. */
