@@ -201,8 +201,6 @@ internal object PjsuaLib {
         val cfg = EpConfig()
         val stunServers = StringVector()
         stunServers.add("stun.linphone.org")
-        stunServers.add("stun.cloudflare.com")
-        stunServers.add("stun.easyvoip.com")
         cfg.uaConfig.apply {
             threadCnt = 0
             mainThreadOnly = true
