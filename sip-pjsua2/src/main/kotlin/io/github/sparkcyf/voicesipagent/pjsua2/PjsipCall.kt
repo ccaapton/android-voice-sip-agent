@@ -20,6 +20,7 @@ import org.pjsip.pjsua2.pjmedia_type
 import org.pjsip.pjsua2.pjsip_inv_state
 import org.pjsip.pjsua2.pjsua_call_media_status
 import org.pjsip.pjsua2.pjsua_dtmf_method
+import org.pjsip.pjsua2.OnCallSdpCreatedParam
 import java.util.concurrent.ScheduledFuture
 
 /**
