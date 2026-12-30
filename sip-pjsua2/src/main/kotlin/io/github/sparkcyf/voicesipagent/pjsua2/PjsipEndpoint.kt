@@ -204,6 +204,7 @@ class PjsipEndpoint(
                     addr is java.net.Inet6Address && !addr.isLinkLocalAddress && !addr.isSiteLocalAddress
                 }
             } == true
+        hasGlobalIpv6 = false
         
         val ipv6Mode = if (hasGlobalIpv6) {
             pjsua_ipv6_use.PJSUA_IPV6_ENABLED_PREFER_IPV6
