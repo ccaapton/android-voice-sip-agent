@@ -172,11 +172,16 @@ internal object PjsuaLib {
         endpoint = Endpoint()
         ep.libCreate()
         val cfg = EpConfig()
+        val stunServers = StringVector()
+        stunServers.add("stun.linphone.org")
+        stunServers.add("stun.cloudflare.com")
+        stunServers.add("stun.easyvoip.com")
         cfg.uaConfig.apply {
             threadCnt = 0
             mainThreadOnly = true
             maxCalls = 4
             userAgent = USER_AGENT
+            stunServer = stunServers
         }
         logWriter = object : LogWriter() {
             override fun write(entry: LogEntry) {
