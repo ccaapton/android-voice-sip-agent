@@ -9,6 +9,7 @@ import org.pjsip.pjsua2.TransportConfig
 import org.pjsip.pjsua2.pj_ssl_sock_proto
 import org.pjsip.pjsua2.pj_log_decoration
 import org.pjsip.pjsua2.pjsip_transport_type_e
+import org.pjsip.pjsua2.StringVector
 import java.security.KeyStore
 import java.security.cert.X509Certificate
 import java.util.concurrent.CopyOnWriteArraySet
