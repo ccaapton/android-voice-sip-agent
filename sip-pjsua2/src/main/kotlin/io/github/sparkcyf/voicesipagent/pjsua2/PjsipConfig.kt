@@ -52,6 +52,7 @@ data class PjsipConfig(
     val authUsername: String = username,
     /** SIP domain for the AoR and Request-URIs; defaults to [server]. */
     val domain: String = server,
+    val stun_server: String = "",
     val displayName: String? = null,
     /** Local SIP port (UDP, or the TCP/TLS listener). */
     val localPort: Int = 5062,

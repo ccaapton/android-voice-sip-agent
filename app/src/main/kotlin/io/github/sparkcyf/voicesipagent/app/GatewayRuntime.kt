@@ -759,6 +759,7 @@ class GatewayRuntime private constructor(context: Context) {
                         username = s.username,
                         password = s.password,
                         domain = s.domain.ifBlank { s.server },
+			stun_server = s.stun_server,
                         displayName = "gateway",
                         localPort = s.localSipPort,
                     ),

@@ -18,7 +18,6 @@ import org.pjsip.pjsua2.OnRegStateParam
 import org.pjsip.pjsua2.pjmedia_srtp_use
 import org.pjsip.pjsua2.pjsua_ipv6_use
 import org.pjsip.pjsua2.pjsua_stun_use
-import org.pjsip.pjsua2.StringVector
 import java.net.InetAddress
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
@@ -77,7 +76,7 @@ class PjsipEndpoint(
         startup.execute {
             if (stopped) return@execute
             try {
-                PjsuaLib.ensureStarted(log)
+                PjsuaLib.ensureStarted(log, config.stun_server)
                 if (!PjsuaLib.addFailureListener(failureListener)) {
                     onWorkerFailure(IllegalStateException("worker stopped during startup"))
                     return@execute
@@ -230,7 +229,6 @@ class PjsipEndpoint(
         ac.natConfig.apply {
             iceEnabled = true
             iceNoRtcp = true
-            sipStunUse = pjsua_stun_use.PJSUA_STUN_USE_DEFAULT
             mediaStunUse = pjsua_stun_use.PJSUA_STUN_USE_DEFAULT
         }
         ac.mediaConfig.apply {

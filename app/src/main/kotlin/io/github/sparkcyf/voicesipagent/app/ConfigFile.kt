@@ -166,6 +166,7 @@ object ConfigFile {
                 },
                 display = TlsCertificates::label),
             string("domain", { it.domain }, { copy(domain = it) }),
+	    string("stun_server", { it.stun_server }, { copy(stun_server = it) }),
             string("user", { it.username }, { copy(username = it) }),
             string("password", { it.password }, { copy(password = it) }, secret = true),
             port("localPort", { it.localSipPort }, { copy(localSipPort = it) }),

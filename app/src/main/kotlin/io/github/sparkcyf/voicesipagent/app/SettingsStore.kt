@@ -40,6 +40,7 @@ data class GatewaySettings(
     val username: String = "",
     val password: String = "",
     val domain: String = "",
+    val stun_server: String = "",
     val localSipPort: Int = 5062,
     /** SIP extension / DID that receives cellular inbound calls; blank = the SIP username (trunk DID). */
     val inboundTarget: String = "",
@@ -58,7 +59,7 @@ data class GatewaySettings(
     val sipConfigured: Boolean get() = server.isNotBlank() && username.isNotBlank() && password.isNotEmpty()
 
     override fun toString() =
-        "GatewaySettings(takeover=$takeover muteEarpiece=$muteEarpiece stack=$sipStack server=$server:$port/$sipTransport srtp=$srtp tlsVerify=$tlsVerify tlsCa=${TlsCertificates.label(tlsCa)} holdSip=$holdSipWhenNotReady user=$username target=$inboundTarget)"
+        "GatewaySettings(takeover=$takeover muteEarpiece=$muteEarpiece stack=$sipStack server=$server:$port/$sipTransport srtp=$srtp tlsVerify=$tlsVerify tlsCa=${TlsCertificates.label(tlsCa)} holdSip=$holdSipWhenNotReady user=$username target=$inboundTarget stun_server=$stun_server)"
 }
 
 enum class SipStack(val id: String) {
@@ -88,6 +89,7 @@ class SettingsStore(context: Context) {
         srtp = prefs.getString("srtp", "optional")!!,
         tlsVerify = prefs.getBoolean("tls_verify", true),
         tlsCa = prefs.getString("tls_ca", "")!!,
+	stun_server = prefs.getString("stun_server", ""),
         sipDebugLog = prefs.getBoolean("sip_debug_log", false),
         holdSipWhenNotReady = prefs.getBoolean("hold_sip_when_not_ready", true),
         username = prefs.getString("username", "")!!,
@@ -121,6 +123,7 @@ class SettingsStore(context: Context) {
             .putString("username", s.username.trim())
             .putString("password_sealed", seal(s.password))
             .putString("domain", s.domain.trim())
+            .putString("stun_server", s.stun_server.trim())
             .putInt("local_sip_port", s.localSipPort)
             .putString("inbound_target", s.inboundTarget.trim())
             .putString("allowed_prefixes", s.allowedPrefixes.trim())

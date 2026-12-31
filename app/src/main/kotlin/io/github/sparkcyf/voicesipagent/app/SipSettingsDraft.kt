@@ -15,6 +15,7 @@ class SipSettingsDraft : ViewModel() {
     var password by mutableStateOf("")
     var target by mutableStateOf("")
     var prefixes by mutableStateOf("")
+    var stun_server by mutableStateOf("")
     var domain by mutableStateOf("")
     var stack by mutableStateOf(SipStack.PJSUA2)
     var transport by mutableStateOf(SipTransport.UDP)

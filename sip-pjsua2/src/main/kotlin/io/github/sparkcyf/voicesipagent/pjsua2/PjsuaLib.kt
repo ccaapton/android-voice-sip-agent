@@ -34,6 +34,7 @@ internal object PjsuaLib {
     private val worker = PjsuaWorker(::init, ::poll, ::release,
         onFailure = { log.warn("pjsua task failed", it) }, onTerminated = ::workerTerminated)
     private val failureListeners = CopyOnWriteArraySet<(Throwable) -> Unit>()
+    private var stun_server = ""
     @Volatile var log: PjsipLog = PjsipLog.Silent
 
     /** pjsip's own info-level (3) lines; errors and warnings (1-2) always pass. */
@@ -70,8 +71,9 @@ internal object PjsuaLib {
 
     /** Loads and initialises the library on first use. Throws if that fails. */
     @Synchronized
-    fun ensureStarted(log: PjsipLog) {
+    fun ensureStarted(log: PjsipLog, stun: String) {
         this.log = log
+	stun_server = stun
         worker.start()
     }
 
@@ -200,7 +202,10 @@ internal object PjsuaLib {
         ep.libCreate()
         val cfg = EpConfig()
         val stunServers = StringVector()
-        stunServers.add("stun.linphone.org")
+	if (stun_server != "") {
+		stunServers.add(stun_server)
+		log.info("Added stun server $stun_server")
+	}
         cfg.uaConfig.apply {
             threadCnt = 0
             mainThreadOnly = true

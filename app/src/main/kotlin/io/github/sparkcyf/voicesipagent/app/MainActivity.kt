@@ -393,6 +393,7 @@ private fun SettingsSection(rt: GatewayRuntime, editor: SipSettingsDraft) = with
         )
         Field("Cellular inbound -> SIP target (blank = username)", target) { target = it }
         Field("Allowed dial-out prefixes (comma separated, empty = any)", prefixes) { prefixes = it }
+	Field("Stun server", "stun.linphone.org", stun_server) { stun_server = it }
         if (unsaved) Text("Unsaved changes", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary)
         if (sipPending) Text("Changes pending until calls end", style = MaterialTheme.typography.bodySmall)
